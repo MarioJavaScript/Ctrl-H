@@ -1,0 +1,5 @@
+target/
+data/raw/
+data/build/
+node_modules/
+dist/
