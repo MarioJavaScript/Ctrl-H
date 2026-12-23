@@ -9,9 +9,11 @@ use unicode_normalization::UnicodeNormalization;
 
 mod colonias;
 mod consultas;
+mod lluvia;
 mod servidor;
 pub use colonias::*;
 pub use consultas::*;
+pub use lluvia::*;
 pub use servidor::rutas;
 
 pub type Res<T> = Result<T, Box<dyn Error>>;

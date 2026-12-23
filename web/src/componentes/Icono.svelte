@@ -13,6 +13,7 @@
     ciudad: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
     foto: 'M4 7h3.500l1.500-2.500h6L16.500 7H20v12H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z',
     cerrar: 'M6 6l12 12M18 6 6 18',
+    gota: 'M12 3c3.500 4.500 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8.500 7.500 12 3z',
     aviso: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 11v5.500M12 7.500h.01',
   }
 </script>
@@ -21,4 +22,4 @@
   let { nombre }: { nombre: keyof typeof TRAZOS } = $props()
 </script>
 
-<svg class={['ico', nombre === 'reproducir' && 'lleno']} viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[nombre]} /></svg>
+<svg class={['ico', (nombre === 'reproducir' || nombre === 'gota') && 'lleno']} viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[nombre]} /></svg>

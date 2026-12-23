@@ -12,7 +12,8 @@
   "dependencies": {
     "@fontsource-variable/mona-sans": "^5.3.1",
     "maplibre-gl": "^6.23.1",
-    "pmtiles": "^4.5.0"
+    "pmtiles": "^4.5.0",
+    "uplot": "^1.6.32"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",

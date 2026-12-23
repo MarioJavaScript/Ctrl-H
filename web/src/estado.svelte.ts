@@ -1,5 +1,5 @@
 /** Estado de la aplicación y todo lo que se deriva de él. */
-import { pedir, type Colonias, type DiaTormenta, type Meta, type Tormenta } from './api'
+import { pedir, type Colonias, type DiaTormenta, type LluviaGeneral, type Meta, type Tormenta } from './api'
 import { centro, contar, distinguir, entero, fechaValida } from './calculo'
 
 const FECHA_INICIAL = '2022-07-16'
@@ -29,6 +29,7 @@ class Base {
   meta = $state.raw<Meta | null>(null)
   geo = $state.raw<Colonias | null>(null)
   tormentas = $state.raw<DiaTormenta[]>([])
+  lluvia = $state.raw<LluviaGeneral | null>(null)
 }
 export const actual = new Actual()
 export const base = new Base()
@@ -51,6 +52,8 @@ export async function cargar() {
       const c = entero(url.get('c'), 1e8)
       if (geo.features.some((f) => f.id === c)) app.seleccion = c
       Object.assign(base, { meta, geo, tormentas })
+      // El promedio general no detiene la página si falla.
+      pedir<LluviaGeneral>('/api/lluvia').then((l) => (base.lluvia = l)).catch(() => {})
     }
     await elegirTormenta(app.fecha)
   } catch (e) {

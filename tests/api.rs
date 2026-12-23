@@ -102,7 +102,7 @@ async fn meta() {
     assert_eq!(m["categorias"].as_array().unwrap().len(), 9);
     assert_eq!(m["tipos_tormenta"].as_array().unwrap().len(), 4);
     assert_eq!(m["sensibles"], serde_json::json!(["medica", "violencia"]));
-    assert_eq!(m["fuentes"].as_array().unwrap().len(), 2);
+    assert_eq!(m["fuentes"].as_array().unwrap().len(), 10);
 }
 
 #[tokio::test]
@@ -131,6 +131,80 @@ async fn tormenta_de_control() {
     let normal = (de_2022 - 136) as f64 / 364.0;
     assert_eq!(t["normal"], (normal * 100.0).round() / 100.0);
     assert_eq!(t["veces"], (136.0 / normal * 10.0).round() / 10.0);
+}
+
+#[tokio::test]
+async fn lluvia_de_una_tormenta() {
+    let l = ok("/api/tormenta/2022-07-16").await["lluvia"].clone();
+    let con_lluvia: Vec<usize> = (0..24).filter(|&h| l["aeropuerto"][h] == true).collect();
+    assert_eq!(con_lluvia, [0, 1, 2, 3]);
+    assert_eq!(l["mm"].as_array().unwrap().len(), 24);
+    // Open-Meteo marca 12.2 mm a las 16:00: es lo caído en la hora 15
+    assert_eq!(l["mm"][15], 12.2);
+    assert_eq!(l["pico"], 2);
+    assert_eq!(l["inicio"], "2022-07-16T00:00");
+    assert_eq!(l["horas_despues"], 2);
+}
+
+#[tokio::test]
+async fn episodio_que_cruza_medianoche() {
+    let l = ok("/api/tormenta/2024-08-18").await["lluvia"].clone();
+    assert_eq!(l["pico"], 1);
+    assert_eq!(l["inicio"], "2024-08-17T20:00");
+    assert_eq!(l["horas_despues"], 5);
+}
+
+/// Recalcula aparte: recorre las horas llevando la cuenta de las secas seguidas.
+#[tokio::test]
+async fn llamadas_al_empezar_a_llover() {
+    let r = ok("/api/lluvia").await;
+    let lluvia: Value =
+        serde_json::from_slice(&std::fs::read(build().join("lluvia.json")).unwrap()).unwrap();
+    let aeropuerto = lluvia["aeropuerto"].as_array().unwrap();
+    let horas = (usize::from(dia("2025-08-31")) + 1) * 24;
+
+    let mut llamadas = vec![0.0; horas];
+    for x in CRUDOS.iter().filter(|x| x.categoria == 0) {
+        let i = usize::from(x.dia) * 24 + usize::from(x.hora);
+        if i < horas {
+            llamadas[i] += 1.0;
+        }
+    }
+    let clave = |i: usize| (fecha((i / 24) as u16).1, i % 24);
+    let mut usual = std::collections::HashMap::new();
+    for (i, n) in llamadas.iter().enumerate() {
+        let e = usual.entry(clave(i)).or_insert((0.0, 0.0));
+        (e.0, e.1) = (e.0 + n, e.1 + 1.0);
+    }
+    let (mut inicios, mut secas) = (Vec::new(), 0);
+    for (i, x) in aeropuerto.iter().take(horas).enumerate() {
+        if *x == true && secas >= 12 && i + 8 < horas {
+            inicios.push(i);
+        }
+        // "Sin reporte" (null) corta la cuenta igual que la lluvia
+        secas = if *x == false { secas + 1 } else { 0 };
+    }
+
+    assert_eq!(r["episodios"], inicios.len());
+    assert_eq!(r["seco_antes"], 12);
+    assert_eq!(r["desde"], "2018-01-01");
+    assert_eq!(r["hasta"], "2025-08-31");
+    assert_eq!(
+        r["horas"],
+        serde_json::json!((-3..=8).collect::<Vec<i32>>())
+    );
+    let cuantos = inicios.len() as f64;
+    let cerca = |v: &Value, x: f64, paso: f64| (v.as_f64().unwrap() - x).abs() <= paso / 2.0 + 1e-9;
+    for (j, k) in (-3isize..=8).enumerate() {
+        let horas_k = inicios.iter().map(|i| i.wrapping_add_signed(k));
+        let n: f64 = horas_k.clone().map(|i| llamadas[i]).sum();
+        let u: f64 = horas_k
+            .map(|i| usual[&clave(i)].0 / usual[&clave(i)].1)
+            .sum();
+        assert!(cerca(&r["llamadas"][j], n / cuantos, 0.01), "llamadas {k}");
+        assert!(cerca(&r["usual"][j], u / cuantos, 0.01), "usual {k}");
+        assert!(cerca(&r["veces"][j], n / u, 0.1), "veces {k}");
+    }
 }
 
 #[tokio::test]
@@ -340,6 +414,7 @@ async fn archivos_privados_y_estaticos() {
     for uri in [
         "/datos/llamadas.bin",
         "/datos/catalogo.json",
+        "/datos/lluvia.json",
         "/datos/%6Clamadas.bin",
         "/datos/x/../llamadas.bin",
         "/datos",

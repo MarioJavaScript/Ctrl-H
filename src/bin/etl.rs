@@ -1,5 +1,6 @@
 //! ETL: data/raw/213.xlsx + data/build/colonias.geojson -> data/build/{llamadas.bin,catalogo.json},
-//! data/ref/tipos.csv y data/ref/colonias.csv
+//! data/ref/tipos.csv y data/ref/colonias.csv;
+//! data/raw/{lluvia.json,aeropuerto.csv} -> data/build/lluvia.json (ver src/lluvia.rs)
 //!
 //! colonias.geojson se genera una vez, desde la raíz del repo, con (una línea por parte):
 //!   npx mapshaper@0.8.25 data/raw/dcah/26_sonora/conjunto_de_datos/26as.shp encoding=latin1
@@ -13,6 +14,12 @@ fn main() -> Res<()> {
     let inicio = Instant::now();
     fs::create_dir_all("data/build")?;
     fs::create_dir_all("data/ref")?;
+
+    // Antes del Excel: si falta un archivo, se sabe de inmediato
+    let mut lluvia = leer_lluvia(
+        Path::new("data/raw/lluvia.json"),
+        Path::new("data/raw/aeropuerto.csv"),
+    )?;
 
     let mut l = leer_excel(Path::new("data/raw/213.xlsx"))?;
     let totales = totales_por(&l.registros, l.tipos.len(), |r| r.tipo as usize);
@@ -42,6 +49,10 @@ fn main() -> Res<()> {
         categorias: CATEGORIAS.map(String::from).to_vec(),
     };
     fs::write("data/build/catalogo.json", serde_json::to_vec(&cat)?)?;
+
+    let ultimo = l.registros.last().ok_or("el Excel no tiene llamadas")?.dia;
+    lluvia.recortar((ultimo as usize + 1) * 24)?;
+    fs::write("data/build/lluvia.json", serde_json::to_vec(&lluvia)?)?;
 
     for (anio, n) in &l.por_anio {
         println!("{anio}: {n} filas");
