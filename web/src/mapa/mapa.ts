@@ -5,6 +5,7 @@ import { Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Colonias } from '../api'
 import { centro, llamadas } from '../calculo'
+import { ponerFlecha } from './arroyos'
 import { altura, estilo, HUNDIR, METROS, type Modo, type Opciones } from './estilo'
 
 maplibregl.setWorkerUrl(urlTrabajador)
@@ -59,6 +60,7 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
     canvasContextAttributes: { antialias: !tactil && !movil.matches },
     fadeDuration: quieto ? 0 : 200,
   })
+  ponerFlecha(map)
   map.addControl(new maplibregl.AttributionControl({ compact: movil.matches }), 'bottom-left')
   if (movil.matches) map.once('idle', () => contenedor.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'))
   map.getCanvas().setAttribute('aria-label', 'Mapa de Hermosillo. Usa el buscador para elegir una colonia.')
@@ -380,6 +382,11 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
     foto(si: boolean) {
       if (si === opciones.foto) return
       opciones.foto = si
+      aplicar()
+    },
+    arroyos(si: boolean) {
+      if (si === !!opciones.arroyos) return
+      opciones.arroyos = si
       aplicar()
     },
     tresD(si: boolean) {

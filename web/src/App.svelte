@@ -19,6 +19,7 @@
   let sinMapa = $state('')
   let tresD = $state(true)
   let foto = $state(false)
+  let arroyos = $state(false)
   let bloques = $state(false)
   let altoHoja = $state(0)
   let altoAbajo = $state(0)
@@ -57,6 +58,7 @@
 
   $effect(() => mapa?.modo(app.modo))
   $effect(() => mapa?.foto(foto))
+  $effect(() => mapa?.arroyos(arroyos))
   $effect(() => mapa?.tresD(tresD))
   $effect(() => mapa?.seleccionar(app.seleccion))
 
@@ -122,7 +124,7 @@
     </button>
   </header>
 
-  {#if mapa}<Controles {mapa} bind:tresD bind:foto />{/if}
+  {#if mapa}<Controles {mapa} bind:tresD bind:foto bind:arroyos />{/if}
 
   <div class={['hoja', movil && 'vidrio', app.seleccion !== null && 'con-colonia']} bind:offsetHeight={altoHoja} data-abajo={movil ? '' : undefined} data-panel={movil ? '' : undefined}>
     {#if movil}<i class="lente"></i>{/if}
@@ -134,7 +136,7 @@
       </div>
       <div class="abajo" bind:offsetHeight={altoAbajo} data-abajo={movil ? undefined : ''}>
         <div class={['caja-tiempo', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}><LineaTiempo /></div>
-        <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}><Leyenda {bloques} /></div>
+        <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}><Leyenda {bloques} {arroyos} /></div>
       </div>
     {/key}
     </div>
