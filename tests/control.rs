@@ -92,3 +92,41 @@ fn tormenta_son_exactamente_cuatro_tipos() {
     esperados.sort_unstable();
     assert_eq!(propuestos, esperados);
 }
+
+#[test]
+fn unir_colonias_con_poligonos() {
+    let raiz = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let asentamientos = leer_asentamientos(&raiz.join("data/build/colonias.geojson")).unwrap();
+    let por_colonia = totales_por(&L.registros, L.colonias.len(), |r| r.colonia as usize);
+    let filas = colonias_ref(
+        &raiz.join("data/ref/colonias.csv"),
+        &L.colonias,
+        &por_colonia,
+        &asentamientos,
+    )
+    .unwrap();
+    let mut registros = L.registros.clone();
+    let colonias = unir(&mut registros, &L.colonias, &filas, &asentamientos);
+
+    assert_eq!(registros.len(), 2_297_074);
+    let tormenta = registros
+        .iter()
+        .filter(|r| fecha(r.dia) == (2022, 7, 16) && es_tormenta(r))
+        .count();
+    assert_eq!(tormenta, 136);
+    let sin = colonias
+        .iter()
+        .position(|c| c.nombre == SIN_COLONIA)
+        .unwrap();
+    assert_eq!(colonias[sin].cvegeo, None);
+    assert_eq!(
+        registros
+            .iter()
+            .filter(|r| r.colonia as usize == sin)
+            .count(),
+        36_401
+    );
+    let claves: Vec<_> = colonias.iter().filter_map(|c| c.cvegeo.as_ref()).collect();
+    let unicas: std::collections::HashSet<_> = claves.iter().collect();
+    assert_eq!(claves.len(), unicas.len());
+}
