@@ -4,12 +4,19 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+axum = "0.8.9"
 calamine = "0.40.0"
 csv = "1.4.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net"] }
+tower-http = { version = "0.7.1", features = ["fs", "compression-gzip", "compression-br"] }
 unicode-normalization = "0.1.26"
 
 # Optimizado también en dev/test: leer el Excel sin esto tarda minutos
 [profile.dev]
 opt-level = 3
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = { version = "0.5.3", features = ["util"] }
