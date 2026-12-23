@@ -1,0 +1,27 @@
+{
+  "name": "ctrl-h-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "maplibre-gl": "^6.23.1",
+    "pmtiles": "^4.5.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
+  }
+}
