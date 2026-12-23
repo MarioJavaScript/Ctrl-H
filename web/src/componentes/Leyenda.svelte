@@ -1,9 +1,12 @@
 <script lang="ts">
   import { CLASES } from '../calculo'
-  import { app } from '../estado.svelte'
+  import { actual, app } from '../estado.svelte'
   import { RAMPA } from '../mapa/estilo'
+  import ClaveLluvia from './ClaveLluvia.svelte'
 
   let { bloques }: { bloques: boolean } = $props()
+
+  const maximo = $derived(Math.max(0, ...(actual.tormenta?.lluvia.mm ?? [])))
 </script>
 
 <div class="leyenda">
@@ -15,4 +18,5 @@
   </ul>
   <p>Sin color: ninguna llamada</p>
   {#if bloques}<p class="altura">Más alto, más llamadas</p>{/if}
+  <div class="clave-escritorio"><ClaveLluvia {maximo} /></div>
 </div>

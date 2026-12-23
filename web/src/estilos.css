@@ -7,7 +7,7 @@
   --vidrio: rgb(255 249 240 / .8); --reflejo: rgb(255 255 255 / .5); --tenue: rgb(70 40 20 / .1); --filo: rgb(70 40 20 / .22);
   --brillo: rgb(255 255 255); --brillo2: rgb(255 255 255 / .55); --frio: rgb(70 170 255 / .5); --calido: rgb(255 110 50 / .45);
   --grosor: rgb(255 252 246 / .42); --hondo: rgb(120 72 30 / .2); --sombra: rgb(74 42 16 / .5);
-  --velo: rgb(255 247 234 / .93); --fondo: #e7dabf; --barra: #8a7263;
+  --velo: rgb(255 247 234 / .93); --fondo: #e7dabf; --barra: #8a7263; --agua: #14638f;
 }
 :root[data-modo='noche'] {
   color-scheme: dark;
@@ -15,7 +15,7 @@
   --vidrio: rgb(12 19 42 / .76); --reflejo: rgb(150 180 255 / .16); --tenue: rgb(200 215 255 / .12); --filo: rgb(200 215 255 / .2);
   --brillo: rgb(235 243 255 / .95); --brillo2: rgb(255 205 140 / .4); --frio: rgb(90 160 255 / .55); --calido: rgb(255 140 70 / .4);
   --grosor: rgb(130 160 235 / .2); --hondo: rgb(0 3 16 / .6); --sombra: rgb(0 2 14 / .75);
-  --velo: rgb(9 15 38 / .94); --fondo: #0b1330; --barra: #6675a6;
+  --velo: rgb(9 15 38 / .94); --fondo: #0b1330; --barra: #6675a6; --agua: #6fc3ff;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -120,7 +120,7 @@ button:disabled { opacity: .35; cursor: default; }
 #resultados .vacio { cursor: default; color: var(--tinta2); }
 
 /* ---------- Paneles ---------- */
-.hoja { display: contents; }
+.hoja, .rollo { display: contents; }
 .lateral { position: fixed; z-index: 3; top: calc(var(--borde) + 62px); right: var(--borde); width: 340px; max-height: calc(100% - var(--borde) * 2 - 62px - var(--pie)); display: flex; --gx: -1; --gy: .4; }
 .panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--filo) transparent; padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 12px; }
 .panel > * { flex: none; }
@@ -190,8 +190,8 @@ button:disabled { opacity: .35; cursor: default; }
 .reloj { flex: 1; min-width: 0; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .reloj b { font-size: 19px; font-weight: 600; font-stretch: 108%; line-height: 1.2; white-space: nowrap; }
 .reloj span { font-size: 12px; color: var(--tinta2); }
-.grafica { position: relative; height: 56px; margin-top: 8px; }
-.columnas { position: absolute; inset: 0; display: flex; align-items: flex-end; border-bottom: 1px solid var(--filo); }
+.grafica { position: relative; --franja: 34px; height: calc(56px + var(--franja)); margin-top: 8px; }
+.columnas { position: absolute; inset: var(--franja) 0 0; display: flex; align-items: flex-end; border-bottom: 1px solid var(--filo); }
 .columnas i { flex: 1; height: 100%; display: flex; justify-content: center; align-items: flex-end; border-radius: 6px 6px 0 0; }
 .columnas i::after { content: ''; width: min(18px, 72%); height: max(2px, calc(var(--v) * 100%)); border-radius: 4px 4px 0 0; background: var(--barra); opacity: .42; transition: height .3s; }
 .columnas .sobre { background: var(--tenue); }
@@ -208,13 +208,44 @@ button:disabled { opacity: .35; cursor: default; }
 .marcas span:first-child { translate: -20% 0; }
 .marcas span:last-child { translate: -80% 0; }
 
-.leyenda { width: 100%; display: grid; gap: 9px; }
+.leyenda { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.clave-escritorio { display: grid; gap: 4px; border-top: 1px solid var(--filo); padding-top: 7px; }
 .leyenda h2 { font-size: 13px; }
-.leyenda ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
-.leyenda li { display: grid; gap: 5px; font-size: 11.5px; text-align: center; white-space: nowrap; }
-.leyenda li i { height: 12px; border-radius: 4px; }
+.leyenda > ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.leyenda > ul li { display: grid; gap: 5px; font-size: 11.5px; text-align: center; white-space: nowrap; }
+.leyenda > ul li i { height: 12px; border-radius: 4px; }
 .leyenda p { font-size: 11.5px; color: var(--tinta2); }
 .leyenda .altura { color: var(--tinta); font-weight: 600; margin-top: -6px; }
+
+/* ---------- Lluvia ---------- */
+.franja { position: absolute; inset: 0 0 auto; height: calc(var(--franja) - 3px); display: flex; flex-direction: column; }
+.estimada { flex: 1; min-height: 0; min-width: 0; overflow: hidden; border-top: 1px solid var(--filo); }
+.reportes { flex: none; display: flex; height: 13px; }
+.reportes i { flex: 1; min-width: 0; display: grid; place-items: center; }
+.reportes .ico { width: 12px; height: 12px; }
+.reportes .llovio, .clave-lluvia .llovio .ico { color: var(--agua); }
+.seca::after { content: ''; width: 3px; height: 3px; border-radius: 50%; background: var(--barra); }
+.sin-reporte { background: repeating-linear-gradient(135deg, var(--barra) 0 1px, transparent 1px 4px); }
+.reportes .ahora { background-color: var(--tenue); box-shadow: inset 0 0 0 1px var(--filo); border-radius: 4px; }
+.clave-lluvia { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 11px; color: var(--tinta2); }
+.clave-lluvia li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.clave-lluvia .ico { width: 11px; height: 11px; }
+.clave-lluvia i { display: grid; place-items: center; width: 10px; height: 10px; }
+.clave-lluvia .estimado { width: 5px; height: 11px; margin: 0 2px; background: var(--agua); border-radius: 0 0 2px 2px; }
+.clave-celular { display: none; }
+.avisos-lluvia { flex: 0 1 390px; display: flex; flex-direction: column; font-size: 11px; line-height: 1.3; color: var(--tinta2); }
+
+.pilas { position: relative; }
+.pila { display: flex; flex-direction: column; gap: inherit; }
+.pilas, .pila { gap: 12px; }
+.pila.oculta { visibility: hidden; }
+.de-lluvia { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--filo) transparent; }
+.de-lluvia > * { flex: none; }
+.frase { font-size: 12.5px; line-height: 1.4; }
+.de-lluvia figcaption { font-size: 11px; color: var(--tinta2); line-height: 1.3; }
+.curva { height: 104px; min-width: 0; overflow: hidden; }
+.advertencias { display: grid; gap: 5px; border-top: 1px solid var(--filo); padding-top: 8px; }
+.de-lluvia a { color: inherit; }
 
 /* ---------- Controles del mapa ---------- */
 .controles { position: fixed; z-index: 2; left: var(--borde); top: calc(var(--borde) + 72px); display: grid; gap: 4px; padding: 6px; --radio: 28px; --gx: 1; --gy: .3; background: var(--velo); }
@@ -234,9 +265,23 @@ button:disabled { opacity: .35; cursor: default; }
   .detalles { gap: 9px; }
   .tipos { gap: 6px; }
   .num { font-size: 64px; }
-  .grafica { height: 44px; }
+  .grafica { height: calc(40px + var(--franja)); margin-top: 6px; }
   .grafica input::-webkit-slider-thumb { height: 44px; }
   .caja-tiempo { padding-block: 10px 6px; }
+  .caja-leyenda { padding-block: 10px; }
+  .leyenda { gap: 6px; }
+  .pestanas button { min-height: 26px; }
+  /* El panel no crece respecto a antes de tener pestañas: tipos con la barra detrás del texto. */
+  .tipos { gap: 3px; }
+  .tipos li { position: relative; isolation: isolate; padding: 2px 8px; }
+  .tipos li > i { position: absolute; inset: 0; z-index: -1; height: auto; border-radius: 7px; background: none; }
+  .tipos li > i i { border-radius: 7px; opacity: .2; }
+  .sin-ubicar { padding-top: 6px; }
+  .panel { gap: 8px; }
+  .num { font-size: 58px; }
+  .pila { gap: 7px; }
+  .pestanas { padding: 2px; }
+  .curva { height: 88px; }
 }
 
 /* ---------- Celular y tableta vertical: mapa completo y una sola hoja ---------- */
@@ -256,9 +301,10 @@ button:disabled { opacity: .35; cursor: default; }
   .quitar, .campo:focus-within .quitar { display: grid; width: 44px; height: 44px; margin-right: -6px; }
   #resultados { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 54px); left: 12px; right: 12px; width: auto; max-height: 60dvh; overflow-y: auto; }
 
-  .hoja { display: flex; flex-direction: column; position: fixed; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); max-height: 66dvh; overflow-y: auto; overscroll-behavior: contain; --gy: -1; background: var(--velo); }
+  .hoja { display: flex; flex-direction: column; position: fixed; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); max-height: 66dvh; --gy: -1; background: var(--velo); }
   .hoja::before { content: none; }
   .hoja > .lente { z-index: -1; }
+  .rollo { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; scrollbar-width: thin; }
   .lateral { position: static; width: auto; max-height: none; }
   /* Una sola lente: la de la hoja. */
   .lateral > .lente, .abajo .lente { display: none; }
@@ -290,16 +336,22 @@ button:disabled { opacity: .35; cursor: default; }
   .reloj b { font-size: 15px; }
   .reloj span { font-size: 11.5px; line-height: 1.25; }
   .segmentado button { padding: 0 9px; font-size: 11.5px; }
-  .grafica { height: 44px; margin-top: 6px; }
+  .grafica { --franja: 27px; height: calc(40px + var(--franja)); margin-top: 3px; }
+  .clave-celular { display: block; margin-top: 5px; }
+  .rollo .clave-lluvia { justify-content: space-between; gap: 2px 6px; font-size: 10.5px; }
+  .clave-escritorio, .avisos-lluvia { display: none; }
+  .pila.oculta { display: none; }
+  .de-lluvia { position: static; overflow: visible; }
+  .pestanas button { min-height: 44px; }
   .grafica input::-webkit-slider-thumb { height: 44px; }
   .leyenda { display: flex; align-items: center; gap: 10px; }
   .leyenda h2, .leyenda p:not(.altura) { display: none; }
   .leyenda { flex-wrap: wrap; row-gap: 2px; }
   .leyenda .altura { width: 100%; margin: 0; text-align: center; font-size: 11px; }
   .leyenda::before { content: 'Llamadas por colonia'; font-size: 11px; line-height: 1.2; color: var(--tinta2); width: 74px; flex: none; }
-  .leyenda ul { flex: 1; }
-  .leyenda li { gap: 3px; font-size: 11px; }
-  .leyenda li i { height: 8px; }
+  .leyenda > ul { flex: 1; }
+  .leyenda > ul li { gap: 3px; font-size: 11px; }
+  .leyenda > ul li i { height: 8px; }
 
   .sin-mapa { top: 130px; left: 12px; width: calc(100% - 24px); }
   .controles { left: auto; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); padding: 3px; --radio: 26px; gap: 0; }
@@ -321,7 +373,8 @@ button:disabled { opacity: .35; cursor: default; }
   .aviso { font-size: 11.5px; min-height: 28px; padding-block: 3px; }
   .num { font-size: 40px; }
   .panel { padding-top: 8px; gap: 4px; }
-  .grafica { height: 30px; }
+  .grafica { --franja: 24px; height: calc(26px + var(--franja)); }
+  .clave-celular { margin-top: 2px; }
   /* La barra se ve baja, pero se toca en 44 px. */
   .grafica input { top: -14px; height: 44px; }
   .grafica input::-webkit-slider-thumb { height: 44px; }

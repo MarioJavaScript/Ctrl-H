@@ -1,10 +1,12 @@
 <script lang="ts">
   import { llamadas } from '../calculo'
   import { actual, app, cargar, derivado } from '../estado.svelte'
+  import PanelLluvia from './PanelLluvia.svelte'
   import Tipos from './Tipos.svelte'
   import Tormentas from './Tormentas.svelte'
 
   let detalles = $state(false)
+  let verLluvia = $state(false)
   const t = $derived(actual.tormenta)
 </script>
 
@@ -33,9 +35,15 @@
       </p>
     </div>
     <button type="button" class="ver-mas" aria-expanded={detalles} onclick={() => (detalles = !detalles)}>
-      {detalles ? 'Ocultar detalles' : 'Ver tipos y detalles'}
+      {detalles ? 'Ocultar detalles' : 'Ver tipos, lluvia y detalles'}
     </button>
     <div class={['detalles', detalles && 'abiertos']}>
+      <div class="segmentado pestanas" role="group" aria-label="Qué detalles ver">
+        <button type="button" aria-pressed={!verLluvia} onclick={() => (verLluvia = false)}>Llamadas</button>
+        <button type="button" aria-pressed={verLluvia} onclick={() => (verLluvia = true)}>Lluvia</button>
+      </div>
+      <div class="pilas">
+      <div class={['pila', verLluvia && 'oculta']}>
       <p class="nota">Un día normal es el promedio diario del mismo año, sin contar este día.</p>
       <Tipos valores={t.tipos} />
       {#if derivado.sinUbicar}
@@ -47,6 +55,12 @@
           {/if}
         </p>
       {/if}
+      </div>
+      {#if verLluvia}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex: la zona se desplaza con el teclado -->
+        <div class="pila de-lluvia" role="region" aria-label="Lluvia y llamadas" tabindex="0"><PanelLluvia /></div>
+      {/if}
+      </div>
     </div>
   {/if}
   </div>

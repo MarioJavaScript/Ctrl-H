@@ -23,8 +23,30 @@ export interface Detalle {
   tipos: number[]
 }
 
+export interface LluviaDia {
+  /** Milímetros estimados por hora (Open-Meteo). */
+  mm: number[]
+  /** Lluvia reportada en el aeropuerto; null es que no hubo reporte. */
+  aeropuerto: (boolean | null)[]
+  inicio: string | null
+  pico: number
+  horas_despues: number | null
+}
+
+export interface LluviaGeneral {
+  episodios: number
+  seco_antes: number
+  desde: string
+  hasta: string
+  horas: number[]
+  veces: number[]
+  llamadas: number[]
+  usual: number[]
+}
+
 export interface Tormenta extends Detalle {
   fecha: string
+  lluvia: LluviaDia
   colonias: (Detalle & { id: number })[]
 }
 

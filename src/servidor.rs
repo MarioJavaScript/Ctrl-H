@@ -41,13 +41,13 @@ const FUENTES: [[&str; 4]; 10] = [
     [
         "Lluvia estimada por hora",
         "Open-Meteo",
-        "CC BY 4.0",
+        "CC BY 4.0; la consulta gratuita es para uso no comercial",
         "https://open-meteo.com/",
     ],
     [
         "Reportes del aeropuerto",
-        "Iowa Environmental Mesonet",
-        "Sin licencia especificada",
+        "METAR de MMHO, Iowa Environmental Mesonet",
+        "Dominio público",
         "https://mesonet.agron.iastate.edu/",
     ],
     [
@@ -70,8 +70,8 @@ const FUENTES: [[&str; 4]; 10] = [
     ],
     [
         "Relieve",
-        "Terrain Tiles, Mapzen/AWS",
-        "Sin licencia especificada",
+        "Terrain Tiles de Mapzen; en México, INEGI, Relieve continental, 2016",
+        "Libre con crédito",
         "https://registry.opendata.aws/terrain-tiles/",
     ],
     [
@@ -82,7 +82,7 @@ const FUENTES: [[&str; 4]; 10] = [
     ],
     [
         "Foto aérea",
-        "Esri World Imagery",
+        "Esri, Vantor, Earthstar Geographics y la comunidad de usuarios SIG",
         "Términos de Esri",
         "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
     ],

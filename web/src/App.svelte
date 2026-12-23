@@ -126,6 +126,8 @@
 
   <div class={['hoja', movil && 'vidrio', app.seleccion !== null && 'con-colonia']} bind:offsetHeight={altoHoja} data-abajo={movil ? '' : undefined} data-panel={movil ? '' : undefined}>
     {#if movil}<i class="lente"></i>{/if}
+    <!-- En celular se desplaza por dentro: el vidrio de la hoja se queda quieto. -->
+    <div class="rollo">
     {#key movil}
       <div class={['lateral', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}>
         {#if app.seleccion !== null}<PanelColonia />{:else}<PanelTormenta />{/if}
@@ -135,6 +137,7 @@
         <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}><Leyenda {bloques} /></div>
       </div>
     {/key}
+    </div>
   </div>
 
   <p class="oculto" aria-live="polite">{anuncio}</p>
