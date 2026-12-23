@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Qué colonias de Hermosillo llaman al 911 cuando llueve, hora por hora." />
+    <title>Ctrl-H, llamadas al 911 cuando llueve en Hermosillo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%23b4470f' stroke-width='3' stroke-linecap='round'%3E%3Crect x='2' y='2' width='30' height='30' rx='10'/%3E%3Cpath d='M12 10v14M22 10v14M12 17h10'/%3E%3C/svg%3E" />
+    <script>
+      // Antes de pintar: el modo guardado o, si no hay, el que toca según la hora.
+      let modo
+      try { modo = localStorage.modo } catch {}
+      const h = new Date().getHours()
+      document.documentElement.dataset.modo = modo === 'dia' || modo === 'noche' ? modo : h >= 7 && h < 19 ? 'dia' : 'noche'
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

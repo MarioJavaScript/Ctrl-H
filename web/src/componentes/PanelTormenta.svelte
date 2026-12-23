@@ -1,0 +1,53 @@
+<script lang="ts">
+  import { llamadas } from '../calculo'
+  import { actual, app, cargar, derivado } from '../estado.svelte'
+  import Tipos from './Tipos.svelte'
+  import Tormentas from './Tormentas.svelte'
+
+  let detalles = $state(false)
+  const t = $derived(actual.tormenta)
+</script>
+
+<section class="panel tormenta" aria-label="Tormenta" aria-busy={app.cargando}>
+  <Tormentas />
+
+  <div class="cuerpo">
+
+  {#if app.error}
+    <div class="estado" role="alert">
+      <p><b>No se pudieron cargar los datos.</b> {app.error}</p>
+      <button type="button" class="accion" onclick={cargar}>Reintentar</button>
+    </div>
+  {:else if !t}
+    <div class="esqueleto" aria-label="Cargando la tormenta"><i></i><i></i><i></i></div>
+  {:else if !t.total}
+    <p class="estado">Este día no hubo llamadas de tormenta. Elige otra fecha de la lista.</p>
+  {:else}
+    <div class="cifra">
+      <span class="num">{t.total}</span>
+      <p>
+        llamadas al 911 en la ciudad
+        {#if t.veces !== null}
+          <strong>{t.veces.toLocaleString('es-MX')} veces lo de un día normal</strong>
+        {/if}
+      </p>
+    </div>
+    <button type="button" class="ver-mas" aria-expanded={detalles} onclick={() => (detalles = !detalles)}>
+      {detalles ? 'Ocultar detalles' : 'Ver tipos y detalles'}
+    </button>
+    <div class={['detalles', detalles && 'abiertos']}>
+      <p class="nota">Un día normal es el promedio diario del mismo año, sin contar este día.</p>
+      <Tipos valores={t.tipos} />
+      {#if derivado.sinUbicar}
+        <p class="nota sin-ubicar">
+          {#if derivado.sinUbicar === 1}
+            1 de estas llamadas no se puede ubicar en el mapa: no coincide con ninguna colonia.
+          {:else}
+            <b>{llamadas(derivado.sinUbicar)}</b> de estas no se pueden ubicar en el mapa: no coinciden con ninguna colonia.
+          {/if}
+        </p>
+      {/if}
+    </div>
+  {/if}
+  </div>
+</section>
