@@ -2,6 +2,7 @@
 import type { ExpressionSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl'
 import type { Colonias } from '../api'
 import { CLASES } from '../calculo'
+import { capasArroyos, fuenteArroyos } from './arroyos'
 
 export type Modo = 'dia' | 'noche'
 
@@ -10,6 +11,8 @@ export interface Opciones {
   edificios: boolean
   relieve: boolean
   foto: boolean
+  /** Sin valor mientras no se hayan pedido; después solo se muestran u ocultan. */
+  arroyos?: boolean
 }
 
 /** Un solo tono por modo, validado como escala ordinal: de día claro a oscuro, de noche al revés. */
@@ -75,6 +78,8 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
       tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
     }
 
+  if (o.arroyos !== undefined) sources.arroyos = fuenteArroyos
+
   // Con la foto se apagan las capas dibujadas; las colonias quedan semitransparentes.
   const dibujo = { visibility: o.foto ? 'none' : 'visible' } as const
   const base = (id: string, capa: string, color: string, extra: object = {}): LayerSpecification =>
@@ -124,6 +129,7 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
     calle('avenidas', 'major_road', p.avenida, 1.2, 15),
     calle('autopistas', 'highway', p.autopista, 2, 18),
     calle('tren', 'rail', p.via, 0.6, 3),
+    ...(o.arroyos === undefined ? [] : capasArroyos(modo, o.foto, o.arroyos)),
     {
       id: 'elegida-borde', type: 'line', source: 'colonias', filter: ['==', ['id'], -1],
       layout: { 'line-join': 'round' }, paint: { 'line-color': p.contracento, 'line-width': 7 },
