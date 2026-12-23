@@ -7,6 +7,9 @@ use std::io::{Read, Write};
 use std::path::Path;
 use unicode_normalization::UnicodeNormalization;
 
+mod colonias;
+pub use colonias::*;
+
 pub type Res<T> = Result<T, Box<dyn Error>>;
 
 pub const ANIOS: [u16; 8] = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
@@ -43,7 +46,7 @@ pub struct Registro {
 
 #[derive(Serialize, Deserialize)]
 pub struct Catalogo {
-    pub colonias: Vec<String>,
+    pub colonias: Vec<Colonia>,
     pub tipos: Vec<String>,
     pub categorias: Vec<String>,
 }
@@ -199,9 +202,14 @@ pub fn leer_excel(ruta: &Path) -> Res<Lectura> {
     })
 }
 
-pub fn totales_por_tipo(registros: &[Registro], n_tipos: usize) -> Vec<u32> {
-    let mut t = vec![0; n_tipos];
-    registros.iter().for_each(|r| t[r.tipo as usize] += 1);
+/// Llamadas por cada valor de `clave` (que debe ser menor que `n`).
+pub fn totales_por(
+    registros: &[Registro],
+    n: usize,
+    clave: impl Fn(&Registro) -> usize,
+) -> Vec<u32> {
+    let mut t = vec![0; n];
+    registros.iter().for_each(|r| t[clave(r)] += 1);
     t
 }
 
