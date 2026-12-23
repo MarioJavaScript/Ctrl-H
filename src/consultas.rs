@@ -1,5 +1,8 @@
 //! Consultas sobre las llamadas en memoria. La regla de privacidad vive AQUÍ, no en las rutas.
-use crate::{CATEGORIAS, Catalogo, Registro, Res, TORMENTA, fecha, leer_bin};
+use crate::{
+    CATEGORIAS, Catalogo, Lluvia, Registro, Res, SECO_ANTES, TORMENTA, VENTANA, fecha,
+    inicio_episodio, inicios_secos, leer_bin,
+};
 use serde::Serialize;
 use std::cmp::Reverse;
 use std::path::Path;
@@ -7,6 +10,8 @@ use std::path::Path;
 /// Categorías que por colonia solo salen por mes completo y nunca con 1 a 4 llamadas.
 pub const SENSIBLES: [&str; 2] = ["medica", "violencia"];
 const CAT_TORMENTA: u8 = 0;
+/// Último día comparable: el catálogo del 911 cambió en septiembre de 2025.
+pub const COMPARABLE_HASTA: (u16, u8, u8) = (2025, 8, 31);
 
 fn sensible(cat: u8) -> bool {
     SENSIBLES.contains(&CATEGORIAS[cat as usize])
@@ -108,6 +113,31 @@ pub struct Tormenta {
     #[serde(flatten)]
     pub ciudad: Detalle,
     pub colonias: Vec<ColoniaTormenta>,
+    pub lluvia: LluviaDia,
+}
+
+/// La lluvia de un día y cuánto antes del pico de llamadas empezó.
+#[derive(Debug, Serialize)]
+pub struct LluviaDia {
+    pub mm: Vec<f64>,
+    pub aeropuerto: Vec<Option<bool>>,
+    pub inicio: Option<String>,
+    /// Hora del día con más llamadas de tormenta (empate: la primera).
+    pub pico: usize,
+    pub horas_despues: Option<usize>,
+}
+
+/// Llamadas de tormenta alrededor de la hora en que empieza a llover.
+#[derive(Debug, Default, Serialize)]
+pub struct RespuestaLluvia {
+    pub episodios: usize,
+    pub seco_antes: usize,
+    pub desde: String,
+    pub hasta: String,
+    pub horas: Vec<isize>,
+    pub veces: Vec<Option<f64>>,
+    pub llamadas: Vec<f64>,
+    pub usual: Vec<f64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -128,10 +158,13 @@ pub struct Datos {
     tormenta_dia: Vec<u32>,
     /// Posición en TORMENTA de cada tipo del catálogo.
     tipo_tormenta: Vec<Option<usize>>,
+    /// Una posición por hora de cada día de `fechas`.
+    lluvia: Lluvia,
+    respuesta_lluvia: RespuestaLluvia,
 }
 
 impl Datos {
-    /// Lee llamadas.bin y catalogo.json de `build`.
+    /// Lee llamadas.bin, catalogo.json y lluvia.json de `build`.
     pub fn cargar(build: &Path) -> Res<Datos> {
         let leer = |nombre: &str| {
             let ruta = build.join(nombre);
@@ -140,7 +173,19 @@ impl Datos {
         };
         let registros = leer_bin(&mut leer("llamadas.bin")?.as_slice())?;
         let catalogo = serde_json::from_slice(&leer("catalogo.json")?)?;
-        Datos::nuevo(registros, catalogo)
+        let lluvia = serde_json::from_slice(&leer("lluvia.json")?)?;
+        Datos::nuevo(registros, catalogo)?.con_lluvia(lluvia)
+    }
+
+    /// Pone la lluvia y calcula una sola vez la respuesta de las llamadas.
+    fn con_lluvia(mut self, lluvia: Lluvia) -> Res<Datos> {
+        let horas = self.fechas.len() * 24;
+        if lluvia.mm.len() != horas || lluvia.aeropuerto.len() != horas {
+            return Err("lluvia.json no cuadra con las llamadas: corre de nuevo el etl".into());
+        }
+        self.lluvia = lluvia;
+        self.respuesta_lluvia = self.calcular_respuesta();
+        Ok(self)
     }
 
     pub fn nuevo(registros: Vec<Registro>, catalogo: Catalogo) -> Res<Datos> {
@@ -171,6 +216,8 @@ impl Datos {
             tormenta_dia[r.dia as usize] += 1;
         }
         Ok(Datos {
+            lluvia: Lluvia::vacia((ultimo as usize + 1) * 24),
+            respuesta_lluvia: RespuestaLluvia::default(),
             fechas: (0..=ultimo).map(fecha).collect(),
             registros,
             catalogo,
@@ -397,8 +444,79 @@ impl Datos {
         colonias.sort_by_key(|c| (Reverse(c.detalle.total), c.id));
         Ok(Tormenta {
             fecha: self.texto_fecha(dia),
+            lluvia: self.lluvia_del_dia(dia, &ciudad),
             ciudad,
             colonias,
         })
+    }
+
+    fn lluvia_del_dia(&self, dia: u16, ciudad: &Detalle) -> LluviaDia {
+        let base = dia as usize * 24;
+        let pico = (0..24)
+            .min_by_key(|&h| Reverse(ciudad.horas[h]))
+            .unwrap_or_default();
+        // Sin llamadas de tormenta no hay pico que explicar
+        let inicio = (ciudad.total > 0)
+            .then(|| inicio_episodio(&self.lluvia.aeropuerto, base + pico))
+            .flatten();
+        LluviaDia {
+            mm: self.lluvia.mm[base..base + 24].to_vec(),
+            aeropuerto: self.lluvia.aeropuerto[base..base + 24].to_vec(),
+            inicio: inicio
+                .map(|i| format!("{}T{:02}:00", self.texto_fecha((i / 24) as u16), i % 24)),
+            pico,
+            horas_despues: inicio.map(|i| base + pico - i),
+        }
+    }
+
+    pub fn respuesta_lluvia(&self) -> &RespuestaLluvia {
+        &self.respuesta_lluvia
+    }
+
+    /// Promedio de llamadas de tormenta hora por hora alrededor del inicio de cada episodio,
+    /// contra lo usual a esa hora del reloj en ese mes calendario.
+    fn calcular_respuesta(&self) -> RespuestaLluvia {
+        let desde = self.primero as usize;
+        let hasta = self.fechas.partition_point(|&f| f <= COMPARABLE_HASTA);
+        if hasta <= desde {
+            return RespuestaLluvia::default();
+        }
+        let mut por_hora = vec![0u32; hasta * 24];
+        for r in self.entre(self.primero, (hasta - 1) as u16) {
+            if r.categoria == CAT_TORMENTA {
+                por_hora[r.dia as usize * 24 + r.hora as usize] += 1;
+            }
+        }
+        let mes = |hora: usize| self.fechas[hora / 24].1 as usize - 1;
+        let (mut suma, mut horas_de_mes) = ([[0u32; 24]; 12], [[0u32; 24]; 12]);
+        for (i, &n) in por_hora.iter().enumerate().skip(desde * 24) {
+            suma[mes(i)][i % 24] += n;
+            horas_de_mes[mes(i)][i % 24] += 1;
+        }
+
+        let inicios = inicios_secos(&self.lluvia.aeropuerto, desde * 24, hasta * 24);
+        let cuantos = inicios.len().max(1) as f64;
+        let mut r = RespuestaLluvia {
+            episodios: inicios.len(),
+            seco_antes: SECO_ANTES,
+            desde: self.texto_fecha(self.primero),
+            hasta: self.texto_fecha((hasta - 1) as u16),
+            ..Default::default()
+        };
+        for k in -(VENTANA.0 as isize)..=VENTANA.1 as isize {
+            let (mut llamadas, mut usual) = (0.0, 0.0);
+            for &inicio in &inicios {
+                let i = inicio.wrapping_add_signed(k);
+                llamadas += f64::from(por_hora[i]);
+                let (m, h) = (mes(i), i % 24);
+                usual += f64::from(suma[m][h]) / f64::from(horas_de_mes[m][h]);
+            }
+            r.horas.push(k);
+            r.veces
+                .push((usual > 0.0).then(|| redondear(llamadas / usual, 1)));
+            r.llamadas.push(redondear(llamadas / cuantos, 2));
+            r.usual.push(redondear(usual / cuantos, 2));
+        }
+        r
     }
 }

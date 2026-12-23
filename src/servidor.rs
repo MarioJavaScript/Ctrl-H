@@ -1,5 +1,5 @@
 //! Rutas HTTP: leen parámetros y llaman a `consultas`; sirven la web y los archivos del mapa.
-use crate::{CATEGORIAS, Datos, Grano, SENSIBLES, TORMENTA};
+use crate::{CATEGORIAS, COMPARABLE_HASTA, Datos, Grano, SENSIBLES, TORMENTA};
 use axum::{
     Json, Router,
     extract::{Path as Ruta, Query, Request, State},
@@ -25,7 +25,7 @@ const PUBLICOS: [&str; 5] = [
 ];
 
 /// (dato, fuente, licencia, url)
-const FUENTES: [[&str; 4]; 2] = [
+const FUENTES: [[&str; 4]; 10] = [
     [
         "Llamadas al 911",
         "Hugging Face, Marcelinux/llamadas911_colonias_hermosillo_2018_2025",
@@ -37,6 +37,54 @@ const FUENTES: [[&str; 4]; 2] = [
         "INEGI, DCAH 2025",
         "Términos de libre uso del INEGI",
         "https://www.inegi.org.mx/programas/dcah/",
+    ],
+    [
+        "Lluvia estimada por hora",
+        "Open-Meteo",
+        "CC BY 4.0",
+        "https://open-meteo.com/",
+    ],
+    [
+        "Reportes del aeropuerto",
+        "Iowa Environmental Mesonet",
+        "Sin licencia especificada",
+        "https://mesonet.agron.iastate.edu/",
+    ],
+    [
+        "Edificios",
+        "Microsoft Global ML Building Footprints",
+        "ODbL",
+        "https://github.com/microsoft/GlobalMLBuildingFootprints",
+    ],
+    [
+        "Alturas",
+        "Google Open Buildings 2.5D Temporal",
+        "CC BY 4.0",
+        "https://sites.research.google/gr/open-buildings/temporal/",
+    ],
+    [
+        "Calles",
+        "OpenStreetMap vía Protomaps",
+        "ODbL",
+        "https://www.openstreetmap.org/copyright",
+    ],
+    [
+        "Relieve",
+        "Terrain Tiles, Mapzen/AWS",
+        "Sin licencia especificada",
+        "https://registry.opendata.aws/terrain-tiles/",
+    ],
+    [
+        "Arroyos",
+        "INEGI Red Hidrográfica 1:50 000 edición 2.0",
+        "Términos de libre uso del INEGI",
+        "https://www.inegi.org.mx/temas/hidrografia/",
+    ],
+    [
+        "Foto aérea",
+        "Esri World Imagery",
+        "Términos de Esri",
+        "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9",
     ],
 ];
 
@@ -98,7 +146,7 @@ async fn meta(State(d): Estado) -> Json<Value> {
         "desde": d.texto_fecha(desde),
         "hasta": d.texto_fecha(hasta),
         "total": d.total(),
-        "comparable_hasta": "2025-08-31",
+        "comparable_hasta": format!("{}-{:02}-{:02}", COMPARABLE_HASTA.0, COMPARABLE_HASTA.1, COMPARABLE_HASTA.2),
         "aviso": "Son llamadas al 911, no hechos confirmados",
         "fuentes": fuentes,
     }))
@@ -138,6 +186,10 @@ async fn tormenta(State(d): Estado, Ruta(fecha): Ruta<String>) -> Result<Respons
     Ok(Json(d.tormenta(d.dia(&fecha)?)?).into_response())
 }
 
+async fn lluvia(State(d): Estado) -> Response {
+    Json(d.respuesta_lluvia()).into_response()
+}
+
 async fn api_desconocida() -> Fallo {
     Fallo(StatusCode::NOT_FOUND, "ruta desconocida".into())
 }
@@ -174,6 +226,7 @@ async fn cache(pedido: Request, siguiente: Next) -> Response {
 pub fn rutas(datos: Arc<Datos>, web: &Path, build: &Path) -> Router {
     let mut router = Router::new()
         .route("/api/meta", get(meta))
+        .route("/api/lluvia", get(lluvia))
         .route("/api/mapa", get(mapa))
         .route("/api/serie", get(serie))
         .route("/api/tormentas", get(tormentas))
