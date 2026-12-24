@@ -52,7 +52,7 @@
 </script>
 
 <div class={['buscador', enCelular && 'en-celular']}>
-  <button type="button" class="boton-buscar vidrio" aria-label="Buscar una colonia" onclick={abrir}><Icono nombre="lupa" /></button>
+  <button type="button" class="boton-buscar vidrio" aria-label="Buscar una colonia" onclick={abrir} {@attach lente}><Icono nombre="lupa" /></button>
   <div class="campo vidrio" {@attach lente}>
     <Icono nombre="lupa" />
     <input

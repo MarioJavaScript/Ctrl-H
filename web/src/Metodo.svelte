@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { pedir, type Meta } from './api'
-  import { fechaLarga } from './calculo'
+  import { pedir, type Indicador, type Meta } from './api'
+  import { cifra, fechaLarga } from './calculo'
 
   const meta = pedir<Meta & { total: number }>('/api/meta')
+  const contexto = pedir<Indicador[]>('/api/contexto')
 </script>
 
 <main class="metodo">
@@ -90,6 +91,34 @@
         comparamos con el relieve y coincide en 95% de los tramos con desnivel claro. Que aparezca un cauce no quiere decir que lleve agua.
       </li>
     </ul>
+  </section>
+
+  <section>
+    <h2>El calor</h2>
+    <p>
+      Es la temperatura de la superficie de noche que mide el satélite MODIS Terra, en celdas de cerca de 1 km y en compuestos de 8 días. Es la del
+      suelo y los techos, no la del aire. Se eligió, entre los compuestos de junio a agosto de 2025, el que tiene más celdas medidas, y el más reciente
+      si empatan. No es un pronóstico ni describe el día de una tormenta.
+    </p>
+  </section>
+
+  <section>
+    <h2>Indicadores de contexto</h2>
+    <p>No existen por colonia y no explican las llamadas al 911.</p>
+    {#await contexto}
+      <p>Cargando los indicadores.</p>
+    {:then lista}
+      <ul>
+        {#each lista as i (i.id)}
+          <li>
+            <b>{i.nombre}:</b> {cifra(i.valor)} {i.unidad}. {i.lugar}, {i.anio}.
+            <small><a href={i.url} target="_blank" rel="noreferrer">{i.fuente}</a></small>
+          </li>
+        {/each}
+      </ul>
+    {:catch}
+      <p>No se pudieron cargar los indicadores. Recarga la página para intentar de nuevo.</p>
+    {/await}
   </section>
 
   <section>

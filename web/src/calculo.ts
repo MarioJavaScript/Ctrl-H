@@ -39,6 +39,9 @@ export function periodo(inicio: string, fin: string) {
   return `${inicio.slice(0, 4) === fin.slice(0, 4) ? a.slice(0, a.lastIndexOf(' de ')) : a} al ${b}`
 }
 
+/** Número de un indicador tal como lo trae la fuente, escrito a la mexicana. */
+export const cifra = (n: number) => n.toLocaleString('es-MX', { maximumFractionDigits: 3 })
+
 export const horaCorta = (h: number) => `${h}:00`
 export const rangoHora = (h: number) => `${h}:00 a ${h}:59`
 

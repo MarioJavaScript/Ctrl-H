@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte'
   import { pedir, type Calor } from './api'
   import Buscador from './componentes/Buscador.svelte'
+  import Contexto from './componentes/Contexto.svelte'
   import Controles from './componentes/Controles.svelte'
   import Icono from './componentes/Icono.svelte'
   import Leyenda from './componentes/Leyenda.svelte'
@@ -113,6 +114,8 @@
 
   function teclas(e: KeyboardEvent) {
     const el = e.target as HTMLElement
+    // Con un diálogo abierto, las teclas son suyas.
+    if (document.querySelector('dialog[open]')) return
     if (e.key === 'Escape') app.seleccion = null
     else if (e.code === 'Space' && !e.repeat && !el.closest('button, a, input[type="text"], summary')) {
       e.preventDefault()
@@ -134,6 +137,7 @@
     </h1>
     <div class="sitio-buscar" data-panel><Buscador /></div>
     <p class="aviso" data-panel><Icono nombre="aviso" />{base.meta?.aviso ?? 'Son llamadas al 911, no hechos confirmados'}<a href="/metodo.html">Fuentes y método</a></p>
+    <Contexto />
     <button type="button" class="interruptor vidrio" role="switch" aria-checked={app.modo === 'noche'} aria-label="Modo noche" onclick={cambiarModo} data-panel {@attach lente}>
       <span class="perilla"></span><Icono nombre="sol" /><Icono nombre="luna" />
     </button>

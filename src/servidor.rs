@@ -26,6 +26,9 @@ const PUBLICOS: [&str; 7] = [
     "calor.json",
 ];
 
+/// Indicadores del municipio, la zona metropolitana o el estado: no existen por colonia.
+const CONTEXTO: &str = include_str!("../data/ref/contexto.json");
+
 /// (dato, fuente, licencia, url)
 const FUENTES: [[&str; 4]; 11] = [
     [
@@ -194,6 +197,10 @@ async fn tormenta(State(d): Estado, Ruta(fecha): Ruta<String>) -> Result<Respons
     Ok(Json(d.tormenta(d.dia(&fecha)?)?).into_response())
 }
 
+async fn contexto() -> Response {
+    ([(header::CONTENT_TYPE, "application/json")], CONTEXTO).into_response()
+}
+
 async fn lluvia(State(d): Estado) -> Response {
     Json(d.respuesta_lluvia()).into_response()
 }
@@ -235,6 +242,7 @@ pub fn rutas(datos: Arc<Datos>, web: &Path, build: &Path) -> Router {
     let mut router = Router::new()
         .route("/api/meta", get(meta))
         .route("/api/lluvia", get(lluvia))
+        .route("/api/contexto", get(contexto))
         .route("/api/mapa", get(mapa))
         .route("/api/serie", get(serie))
         .route("/api/tormentas", get(tormentas))

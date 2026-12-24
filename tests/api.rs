@@ -105,6 +105,24 @@ async fn meta() {
     assert_eq!(m["fuentes"].as_array().unwrap().len(), 11);
 }
 
+/// Cada indicador dice de qué año, de qué nivel y de dónde salió; ninguno es de una colonia.
+#[tokio::test]
+async fn contexto_con_fuente_anio_y_nivel() {
+    let lista = ok("/api/contexto").await;
+    let lista = lista.as_array().unwrap();
+    assert_eq!(lista.len(), 4);
+    for x in lista {
+        assert!(x["valor"].is_number(), "{x}");
+        assert!((2020..=2026).contains(&n(&x["anio"])), "{x}");
+        let nivel = x["nivel"].as_str().unwrap();
+        assert!(["municipio", "zona metropolitana", "estado"].contains(&nivel));
+        assert!(x["url"].as_str().unwrap().starts_with("https://"), "{x}");
+        for campo in ["id", "nombre", "unidad", "lugar", "nota", "fuente"] {
+            assert!(!x[campo].as_str().unwrap().is_empty(), "{campo}: {x}");
+        }
+    }
+}
+
 #[tokio::test]
 async fn tormenta_de_control() {
     let t = ok("/api/tormenta/2022-07-16").await;

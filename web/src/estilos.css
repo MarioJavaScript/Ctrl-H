@@ -95,7 +95,8 @@ button:disabled { opacity: .35; cursor: default; }
 .aviso { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 14px 5px 10px; border-radius: 99px; background: var(--ligero); -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3); box-shadow: inset 0 1px 0 var(--brillo2), inset 0 0 0 1px var(--filo), 0 8px 18px -10px var(--sombra); font-size: 12.5px; font-weight: 550; }
 .aviso .ico { width: 17px; height: 17px; color: var(--acento); }
 .aviso a { padding: 6px 0 6px 5px; color: var(--acento); text-underline-offset: 3px; }
-.interruptor { position: relative; flex: none; margin-left: auto; width: 86px; height: 46px; --radio: 23px; --orilla: 6px; display: flex; padding: 5px; color: var(--tinta); }
+.boton-contexto { position: relative; flex: none; margin-left: auto; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 16px; --radio: 23px; --orilla: 6px; font-weight: 650; }
+.interruptor { position: relative; flex: none; width: 86px; height: 46px; --radio: 23px; --orilla: 6px; display: flex; padding: 5px; color: var(--tinta); }
 .interruptor .ico { position: relative; width: 38px; height: 36px; padding: 8px 9px; }
 .perilla { position: absolute; left: 5px; top: 5px; width: 38px; height: 36px; border-radius: 18px; background: var(--acento); box-shadow: inset 0 1px 1px var(--brillo2), 0 4px 10px -3px var(--sombra); transition: transform .5s cubic-bezier(.6, 0, .2, 1); }
 .interruptor[aria-checked='true'] .perilla { transform: translateX(38px); }
@@ -184,6 +185,23 @@ button:disabled { opacity: .35; cursor: default; }
 .barritas i.ahora.vacia { height: 3px !important; }
 .ejes { display: flex; justify-content: space-between; font-size: 11px; color: var(--tinta2); margin-top: 3px; }
 
+/* ---------- Contexto ---------- */
+.contexto { width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 1px solid var(--filo); border-radius: var(--radio); background: linear-gradient(var(--velo), var(--velo)) var(--fondo); color: var(--tinta); box-shadow: 0 30px 60px -20px var(--sombra); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.contexto::backdrop { background: var(--sombra); }
+.hoja-contexto { padding: 20px 26px 24px; display: grid; gap: 14px; font-size: 13.5px; line-height: 1.45; }
+.hoja-contexto header { position: sticky; top: 0; z-index: 1; margin-block: -8px; padding-block: 8px; background: linear-gradient(var(--velo), var(--velo)) var(--fondo); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hoja-contexto h2 { font-size: 22px; font-stretch: 106%; letter-spacing: -.01em; }
+.hoja-contexto header .redondo { width: 44px; height: 44px; margin-right: -10px; }
+.hoja-contexto ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.hoja-contexto li { display: grid; align-content: start; gap: 5px; padding: 14px 0; border-top: 1px solid var(--filo); }
+.hoja-contexto h3 { font-size: 14px; }
+.dato b { font-weight: 280; font-size: 46px; font-stretch: 108%; letter-spacing: -.03em; line-height: 1; font-variant-numeric: lining-nums; }
+.dato span { color: var(--tinta2); }
+.donde { justify-self: start; padding: 3px 10px; border-radius: 99px; background: var(--tenue); font-weight: 700; }
+.de { font-size: 12px; color: var(--tinta2); }
+.de a { color: var(--acento); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.final { font-weight: 650; border-top: 1px solid var(--filo); padding-top: 12px; }
+
 /* ---------- Línea del tiempo ---------- */
 .encabezado { display: flex; align-items: center; gap: 14px; }
 .play { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--acento); color: var(--sobre); box-shadow: 0 6px 14px -6px var(--sombra); }
@@ -262,6 +280,10 @@ button:disabled { opacity: .35; cursor: default; }
 .controles button[aria-pressed='true'] { background: var(--acento); color: var(--sobre); }
 .controles .texto { font-size: 14px; font-weight: 750; }
 
+@media (min-width: 1101px) and (max-width: 1365px) {
+  .boton-contexto { width: 46px; padding: 0; }
+  .boton-contexto span { display: none; }
+}
 @media (min-width: 1101px) and (max-width: 1500px) {
   .lateral { width: 312px; }
   .caja-leyenda { width: 312px; }
@@ -301,8 +323,9 @@ button:disabled { opacity: .35; cursor: default; }
   .interruptor { margin-left: 0; }
   .aviso { order: 9; font-size: 12px; }
   .buscador { width: 46px; height: 46px; }
-  .boton-buscar { display: grid; place-items: center; width: 46px; height: 46px; --radio: 23px; background: var(--velo); }
-  .boton-buscar::before { content: none; }
+  .boton-buscar { position: relative; display: grid; place-items: center; width: 46px; height: 46px; --radio: 23px; --orilla: 6px; }
+  .boton-contexto { margin-left: 0; width: 46px; padding: 0; }
+  .boton-contexto span { display: none; }
   .campo { position: fixed; z-index: 11; visibility: hidden; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; background: var(--fondo); }
   .en-celular .campo { visibility: visible; }
   .quitar, .campo:focus-within .quitar { display: grid; width: 44px; height: 44px; margin-right: -6px; }
@@ -369,6 +392,9 @@ button:disabled { opacity: .35; cursor: default; }
   .con-colonia.con-calor .caja-tiempo { display: none; }
   .solo-calor { flex-basis: 130px; font-size: 11px; padding: 6px 8px; }
 
+  .contexto { width: 100%; max-width: 100%; max-height: calc(100dvh - max(10px, env(safe-area-inset-top))); margin: auto 0 0; border-radius: var(--radio) var(--radio) 0 0; }
+  .hoja-contexto { padding: 14px 20px max(22px, env(safe-area-inset-bottom)); }
+
   .sin-mapa { top: 130px; left: 12px; width: calc(100% - 24px); }
   .controles { left: auto; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); padding: 3px; --radio: 26px; gap: 0; }
   .controles button { width: 44px; height: 44px; }
@@ -378,6 +404,9 @@ button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 1100px) and (min-width: 700px) {
   .hoja { left: 50%; right: auto; width: 560px; translate: -50% 0; }
   .controles .zoom { display: grid; }
+}
+@media (max-width: 620px) {
+  .hoja-contexto ul { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 380px) {
   .encabezado { gap: 6px; }

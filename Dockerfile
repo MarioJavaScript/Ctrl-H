@@ -11,6 +11,7 @@ FROM rust:1-slim AS api
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src/ src/
+COPY data/ref/ data/ref/
 RUN cargo build --release --locked --bin api
 
 FROM debian:stable-slim

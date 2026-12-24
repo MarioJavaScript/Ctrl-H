@@ -43,6 +43,20 @@ export interface Calor {
   colores: string[]
 }
 
+/** Cifra de contexto (/api/contexto): describe a su `lugar`, nunca a una colonia. */
+export interface Indicador {
+  id: string
+  nombre: string
+  valor: number
+  unidad: string
+  anio: number
+  nivel: string
+  lugar: string
+  nota: string
+  fuente: string
+  url: string
+}
+
 export interface LluviaGeneral {
   episodios: number
   seco_antes: number
