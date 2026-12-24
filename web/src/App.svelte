@@ -118,7 +118,7 @@
       Ctrl-H
     </h1>
     <div class="sitio-buscar" data-panel><Buscador /></div>
-    <p class="aviso" data-panel><Icono nombre="aviso" />{base.meta?.aviso ?? 'Son llamadas al 911, no hechos confirmados'}</p>
+    <p class="aviso" data-panel><Icono nombre="aviso" />{base.meta?.aviso ?? 'Son llamadas al 911, no hechos confirmados'}<a href="/metodo.html">Fuentes y método</a></p>
     <button type="button" class="interruptor vidrio" role="switch" aria-checked={app.modo === 'noche'} aria-label="Modo noche" onclick={cambiarModo} data-panel>
       <span class="perilla"></span><Icono nombre="sol" /><Icono nombre="luna" />
     </button>

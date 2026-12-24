@@ -60,7 +60,7 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
   const p = PALETAS[modo]
   const origen = location.origin
   const teselas = (archivo: string) => `pmtiles://${origen}/datos/${archivo}.pmtiles`
-  const relieve = { type: 'raster-dem', url: teselas('relieve'), encoding: 'terrarium', tileSize: 256, attribution: 'Terrain Tiles/Mapzen (relieve)' } as const
+  const relieve = { type: 'raster-dem', url: teselas('relieve'), encoding: 'terrarium', tileSize: 256, attribution: 'Terrain Tiles/Mapzen, INEGI (relieve)' } as const
 
   const sources: Record<string, SourceSpecification> = {
     mapa: { type: 'vector', url: teselas('mapa'), attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>' },
@@ -74,7 +74,7 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
     }
   if (o.foto)
     sources.foto = {
-      type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Imágenes: Esri World Imagery',
+      type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Imágenes: Esri, Vantor, Earthstar Geographics, GIS User Community',
       tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
     }
 

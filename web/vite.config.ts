@@ -8,6 +8,6 @@ export default defineConfig({
   plugins: [svelte()],
   server: { proxy: { '/api': servidor, '/datos': servidor } },
   // MapLibre pesa cerca de 1 MB y va en su propio trozo, que se pide después de pintar la interfaz.
-  build: { chunkSizeWarningLimit: 1200 },
+  build: { chunkSizeWarningLimit: 1200, rolldownOptions: { input: ['index.html', 'metodo.html'] } },
   worker: { format: 'es' },
 })
