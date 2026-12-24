@@ -1,18 +1,18 @@
 /* Vidrio y colores del prototipo: desierto de día, noche azul con ámbar. */
 :root {
-  --radio: 30px; --orilla: 13px; --borde: 20px; --aire: 14px; --pie: 0px;
+  --radio: 30px; --orilla: 9px; --borde: 20px; --aire: 14px; --pie: 0px;
   --gx: 0; --gy: 1;
   color-scheme: light;
-  --tinta: #21150f; --tinta2: #443329; --acento: #982f05; --sobre: #fff6ea;
-  --vidrio: rgb(255 249 240 / .8); --reflejo: rgb(255 255 255 / .5); --tenue: rgb(70 40 20 / .1); --filo: rgb(70 40 20 / .22);
+  --tinta: #21150f; --tinta2: #443329; --acento: #832702; --sobre: #fff6ea;
+  --vidrio: rgb(255 249 240 / .64); --ligero: rgb(255 247 234 / .82); --reflejo: rgb(255 255 255 / .5); --tenue: rgb(70 40 20 / .1); --filo: rgb(70 40 20 / .22);
   --brillo: rgb(255 255 255); --brillo2: rgb(255 255 255 / .55); --frio: rgb(70 170 255 / .5); --calido: rgb(255 110 50 / .45);
   --grosor: rgb(255 252 246 / .42); --hondo: rgb(120 72 30 / .2); --sombra: rgb(74 42 16 / .5);
   --velo: rgb(255 247 234 / .93); --fondo: #e7dabf; --barra: #8a7263; --agua: #14638f;
 }
 :root[data-modo='noche'] {
   color-scheme: dark;
-  --tinta: #f6efe6; --tinta2: #c3cadd; --acento: #ffbe5c; --sobre: #1a1206;
-  --vidrio: rgb(12 19 42 / .76); --reflejo: rgb(150 180 255 / .16); --tenue: rgb(200 215 255 / .12); --filo: rgb(200 215 255 / .2);
+  --tinta: #f6efe6; --tinta2: #d2d8ea; --acento: #ffbe5c; --sobre: #1a1206;
+  --vidrio: rgb(12 19 42 / .56); --ligero: rgb(9 15 38 / .7); --reflejo: rgb(150 180 255 / .16); --tenue: rgb(200 215 255 / .12); --filo: rgb(200 215 255 / .2);
   --brillo: rgb(235 243 255 / .95); --brillo2: rgb(255 205 140 / .4); --frio: rgb(90 160 255 / .55); --calido: rgb(255 140 70 / .4);
   --grosor: rgb(130 160 235 / .2); --hondo: rgb(0 3 16 / .6); --sombra: rgb(0 2 14 / .75);
   --velo: rgb(9 15 38 / .94); --fondo: #0b1330; --barra: #6675a6; --agua: #6fc3ff;
@@ -45,10 +45,11 @@ button:disabled { opacity: .35; cursor: default; }
 .lente {
   position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none;
   background: linear-gradient(140deg, var(--reflejo), transparent 38%);
-  -webkit-backdrop-filter: blur(5px) saturate(1.25); backdrop-filter: blur(5px) saturate(1.25);
-  box-shadow: inset 0 0 16px -5px var(--hondo), inset 4px 5px 7px -5px var(--brillo), inset -6px -8px 12px -8px var(--hondo);
+  -webkit-backdrop-filter: blur(6px) saturate(1.4); backdrop-filter: blur(6px) saturate(1.4);
+  box-shadow: inset 0 0 14px -6px var(--hondo), inset 4px 5px 6px -4px var(--brillo), inset -5px -6px 10px -6px var(--brillo2);
 }
-.vidrio::before { content: ''; position: absolute; z-index: -1; inset: 5px; border-radius: calc(var(--radio) - 8px); background: var(--vidrio); filter: blur(5px); }
+/* El tinte se desvanece antes de la orilla: ahí el mapa doblado se ve limpio. */
+.vidrio::before { content: ''; position: absolute; z-index: -1; inset: var(--orilla); border-radius: max(10px, var(--radio) - var(--orilla)); background: var(--vidrio); filter: blur(5px); }
 .vidrio::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
   background:
@@ -89,13 +90,12 @@ button:disabled { opacity: .35; cursor: default; }
 /* ---------- Barra superior ---------- */
 .barra { position: fixed; z-index: 4; top: var(--borde); left: var(--borde); right: var(--borde); display: flex; align-items: center; gap: var(--aire); pointer-events: none; }
 .barra > * { pointer-events: auto; }
-.marca { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 7px; border-radius: 23px; background: var(--velo); box-shadow: 0 8px 18px -10px var(--sombra); font-size: 19px; font-weight: 700; font-stretch: 112%; letter-spacing: -.02em; }
+.marca { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 7px; border-radius: 23px; background: var(--ligero); -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3); box-shadow: inset 0 1px 0 var(--brillo2), inset 0 0 0 1px var(--filo), 0 8px 18px -10px var(--sombra); font-size: 19px; font-weight: 700; font-stretch: 112%; letter-spacing: -.02em; }
 .marca svg { width: 32px; height: 32px; fill: none; stroke: var(--acento); stroke-width: 2.2; stroke-linecap: round; }
-.aviso { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 14px 5px 10px; border-radius: 99px; background: var(--velo); box-shadow: 0 8px 18px -10px var(--sombra); font-size: 12.5px; font-weight: 550; }
+.aviso { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 14px 5px 10px; border-radius: 99px; background: var(--ligero); -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3); box-shadow: inset 0 1px 0 var(--brillo2), inset 0 0 0 1px var(--filo), 0 8px 18px -10px var(--sombra); font-size: 12.5px; font-weight: 550; }
 .aviso .ico { width: 17px; height: 17px; color: var(--acento); }
 .aviso a { padding: 6px 0 6px 5px; color: var(--acento); text-underline-offset: 3px; }
-.interruptor { position: relative; flex: none; margin-left: auto; width: 86px; height: 46px; --radio: 23px; display: flex; padding: 5px; color: var(--tinta2); background: var(--velo); }
-.interruptor::before { content: none; }
+.interruptor { position: relative; flex: none; margin-left: auto; width: 86px; height: 46px; --radio: 23px; --orilla: 6px; display: flex; padding: 5px; color: var(--tinta); }
 .interruptor .ico { position: relative; width: 38px; height: 36px; padding: 8px 9px; }
 .perilla { position: absolute; left: 5px; top: 5px; width: 38px; height: 36px; border-radius: 18px; background: var(--acento); box-shadow: inset 0 1px 1px var(--brillo2), 0 4px 10px -3px var(--sombra); transition: transform .5s cubic-bezier(.6, 0, .2, 1); }
 .interruptor[aria-checked='true'] .perilla { transform: translateX(38px); }
@@ -104,11 +104,10 @@ button:disabled { opacity: .35; cursor: default; }
 /* Buscador */
 .buscador { position: relative; width: 320px; }
 .boton-buscar { display: none; }
-.campo { position: relative; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 16px; --radio: 23px; background: var(--velo); color: var(--tinta2); }
-.campo::before { content: none; }
+.campo { position: relative; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 16px; --radio: 23px; --orilla: 6px; color: var(--tinta); }
 .campo:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
 .campo input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--tinta); font: inherit; font-size: 14px; }
-.campo input::placeholder { color: var(--tinta2); }
+.campo input::placeholder { color: var(--tinta); opacity: .9; }
 .quitar { display: none; width: 34px; height: 34px; border-radius: 50%; place-items: center; }
 .campo:focus-within .quitar { display: grid; }
 .desplegable { position: absolute; z-index: 10; border-radius: 20px; background: var(--velo); border: 1px solid var(--filo); box-shadow: 0 24px 44px -16px var(--sombra); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
@@ -253,8 +252,7 @@ button:disabled { opacity: .35; cursor: default; }
 .clave-arroyos b { color: var(--tinta); }
 
 /* ---------- Controles del mapa ---------- */
-.controles { position: fixed; z-index: 2; left: var(--borde); top: calc(var(--borde) + 72px); display: grid; gap: 4px; padding: 6px; --radio: 28px; --gx: 1; --gy: .3; background: var(--velo); }
-.controles::before { content: none; }
+.controles { position: fixed; z-index: 2; left: var(--borde); top: calc(var(--borde) + 72px); display: grid; gap: 4px; padding: 6px; --radio: 28px; --orilla: 7px; --gx: 1; --gy: .3; }
 .controles button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
 .controles button:hover { background: var(--tenue); }
 .controles button[aria-pressed='true'] { background: var(--acento); color: var(--sobre); }
@@ -306,13 +304,10 @@ button:disabled { opacity: .35; cursor: default; }
   .quitar, .campo:focus-within .quitar { display: grid; width: 44px; height: 44px; margin-right: -6px; }
   #resultados { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 54px); left: 12px; right: 12px; width: auto; max-height: 60dvh; overflow-y: auto; }
 
-  .hoja { display: flex; flex-direction: column; position: fixed; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); max-height: 66dvh; --gy: -1; background: var(--velo); }
-  .hoja::before { content: none; }
-  .hoja > .lente { z-index: -1; }
-  .rollo { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; scrollbar-width: thin; }
+  .hoja { display: flex; flex-direction: column; position: fixed; z-index: 3; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); max-height: 66dvh; --gy: -1; }
+  /* El margen deja la orilla libre: nada de texto pasa por donde no hay tinte. */
+  .rollo { display: flex; flex-direction: column; min-height: 0; margin-block: 7px; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; scrollbar-width: thin; }
   .lateral { position: static; width: auto; max-height: none; }
-  /* Una sola lente: la de la hoja. */
-  .lateral > .lente, .abajo .lente { display: none; }
   .lateral, .abajo { z-index: auto; flex: none; }
   .panel { overflow: visible; padding: 12px 16px 6px; gap: 8px; }
   .panel.tormenta > .cuerpo { overflow: visible; }
