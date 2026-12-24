@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl'
 import urlTrabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { Colonias } from '../api'
+import type { Calor, Colonias } from '../api'
 import { centro, llamadas } from '../calculo'
 import { ponerFlecha } from './arroyos'
 import { altura, estilo, HUNDIR, METROS, type Modo, type Opciones } from './estilo'
@@ -139,7 +139,8 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
     paso(t0)
   }
 
-  const bloques = () => tresD && map.getZoom() < HUNDIR[1]
+  const conCalor = () => !!opciones.calor?.visible
+  const bloques = () => tresD && !conCalor() && map.getZoom() < HUNDIR[1]
   let avisado: boolean | undefined
   function avisar() {
     if (bloques() !== avisado) alBloques((avisado = bloques()))
@@ -185,7 +186,7 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
   }
 
   function ver3D() {
-    map.setLayoutProperty('bloques', 'visibility', tresD ? 'visible' : 'none')
+    map.setLayoutProperty('bloques', 'visibility', tresD && !conCalor() ? 'visible' : 'none')
     avisar()
     if (!opciones.edificios) return
     map.setLayoutProperty('edificios', 'visibility', tresD ? 'visible' : 'none')
@@ -249,7 +250,8 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
   function acomodar() {
     const ocupado = [...document.querySelectorAll('[data-panel]')].map((e) => e.getBoundingClientRect())
     const marco = contenedor.getBoundingClientRect()
-    const maximo = movil.matches ? 3 : 6
+    // Los pines cuentan llamadas: con el calor a la vista no sale ninguno.
+    const maximo = conCalor() ? 0 : movil.matches ? 3 : 6
     const caben: Pin[] = []
     const lista = [...candidatos].sort((a, b) => Number(b.id === elegida) - Number(a.id === elegida))
     for (const pin of lista) {
@@ -294,7 +296,7 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
   const ondas: maplibregl.Marker[] = []
   let turno = 0
   function pulso(ids: number[]) {
-    if (quieto) return
+    if (quieto || conCalor()) return
     for (const id of ids.slice(0, 16)) {
       let m = ondas[turno]
       if (!m) {
@@ -388,6 +390,13 @@ export async function crearMapa(contenedor: HTMLElement, { geo, modo, alTocar, a
       if (si === !!opciones.arroyos) return
       opciones.arroyos = si
       aplicar()
+    },
+    calor(datos: Calor | null) {
+      if (!!datos === conCalor()) return
+      if (datos) opciones.calor = { esquinas: datos.esquinas, visible: true }
+      else opciones.calor!.visible = false
+      aplicar()
+      reacomodar()
     },
     tresD(si: boolean) {
       // Sin cambio no se toca la cámara: cortaría el vuelo de entrada.

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import { pedir, type Calor } from './api'
   import Buscador from './componentes/Buscador.svelte'
   import Controles from './componentes/Controles.svelte'
   import Icono from './componentes/Icono.svelte'
@@ -21,6 +22,19 @@
   let foto = $state(false)
   let arroyos = $state(false)
   let bloques = $state(false)
+  let calor = $state(false)
+  let datosCalor = $state.raw<Calor | null>(null)
+  let errorCalor = $state('')
+
+  // El calor se pide la primera vez que se enciende; si falla, al volver a encender se reintenta.
+  $effect(() => {
+    if (!calor || datosCalor) return
+    errorCalor = ''
+    pedir<Calor>('/datos/calor.json')
+      .then((d) => (datosCalor = d))
+      .catch((e) => (errorCalor = e.message))
+  })
+  const enCalor = $derived(calor && !!datosCalor)
   let altoHoja = $state(0)
   let altoAbajo = $state(0)
 
@@ -59,6 +73,7 @@
   $effect(() => mapa?.modo(app.modo))
   $effect(() => mapa?.foto(foto))
   $effect(() => mapa?.arroyos(arroyos))
+  $effect(() => mapa?.calor(calor ? datosCalor : null))
   $effect(() => mapa?.tresD(tresD))
   $effect(() => mapa?.seleccionar(app.seleccion))
 
@@ -124,9 +139,9 @@
     </button>
   </header>
 
-  {#if mapa}<Controles {mapa} bind:tresD bind:foto bind:arroyos />{/if}
+  {#if mapa}<Controles {mapa} bind:tresD bind:foto bind:arroyos bind:calor />{/if}
 
-  <div class={['hoja', movil && 'vidrio', app.seleccion !== null && 'con-colonia']} bind:offsetHeight={altoHoja} data-abajo={movil ? '' : undefined} data-panel={movil ? '' : undefined} {@attach movil && lente}>
+  <div class={['hoja', movil && 'vidrio', app.seleccion !== null && 'con-colonia', calor && 'con-calor']} bind:offsetHeight={altoHoja} data-abajo={movil ? '' : undefined} data-panel={movil ? '' : undefined} {@attach movil && lente}>
     <!-- En celular se desplaza por dentro: el vidrio de la hoja se queda quieto. -->
     <div class="rollo">
     {#key movil}
@@ -134,8 +149,8 @@
         {#if app.seleccion !== null}<PanelColonia />{:else}<PanelTormenta />{/if}
       </div>
       <div class="abajo" bind:offsetHeight={altoAbajo} data-abajo={movil ? undefined : ''}>
-        <div class={['caja-tiempo', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}><LineaTiempo /></div>
-        <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}><Leyenda {bloques} {arroyos} /></div>
+        <div class={['caja-tiempo', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}><LineaTiempo {enCalor} /></div>
+        <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}><Leyenda {bloques} {arroyos} {calor} datos={datosCalor} error={errorCalor} /></div>
       </div>
     {/key}
     </div>

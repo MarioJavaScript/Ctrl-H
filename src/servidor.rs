@@ -16,16 +16,18 @@ use tower_http::{
 };
 
 /// Los únicos archivos de data/build que se publican. llamadas.bin y catalogo.json NUNCA.
-const PUBLICOS: [&str; 5] = [
+const PUBLICOS: [&str; 7] = [
     "colonias.geojson",
     "mapa.pmtiles",
     "edificios.pmtiles",
     "relieve.pmtiles",
     "arroyos.geojson",
+    "calor.png",
+    "calor.json",
 ];
 
 /// (dato, fuente, licencia, url)
-const FUENTES: [[&str; 4]; 10] = [
+const FUENTES: [[&str; 4]; 11] = [
     [
         "Llamadas al 911",
         "Hugging Face, Marcelinux/llamadas911_colonias_hermosillo_2018_2025",
@@ -79,6 +81,12 @@ const FUENTES: [[&str; 4]; 10] = [
         "INEGI Red Hidrográfica 1:50 000 edición 2.0",
         "Términos de libre uso del INEGI",
         "https://www.inegi.org.mx/temas/hidrografia/",
+    ],
+    [
+        "Temperatura de la superficie",
+        "NASA GIBS, MODIS Terra MOD11A2",
+        "Datos abiertos de NASA",
+        "https://nasa-gibs.github.io/gibs-api-docs/",
     ],
     [
         "Foto aérea",

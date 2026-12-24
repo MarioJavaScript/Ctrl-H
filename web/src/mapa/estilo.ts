@@ -1,6 +1,6 @@
 /** Estilo del mapa escrito a mano. Las capas son las mismas en ambos modos: solo cambia la pintura. */
 import type { ExpressionSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl'
-import type { Colonias } from '../api'
+import type { Calor, Colonias } from '../api'
 import { CLASES } from '../calculo'
 import { capasArroyos, fuenteArroyos } from './arroyos'
 
@@ -13,6 +13,8 @@ export interface Opciones {
   foto: boolean
   /** Sin valor mientras no se hayan pedido; después solo se muestran u ocultan. */
   arroyos?: boolean
+  /** Igual que los arroyos. Mientras se ve, nada del mapa dice llamadas. */
+  calor?: { esquinas: Calor['esquinas']; visible: boolean }
 }
 
 /** Un solo tono por modo, validado como escala ordinal: de día claro a oscuro, de noche al revés. */
@@ -80,6 +82,14 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
 
   if (o.arroyos !== undefined) sources.arroyos = fuenteArroyos
 
+  const calor = !!o.calor?.visible
+  if (o.calor) {
+    sources.calor = { type: 'image', url: '/datos/calor.png', coordinates: o.calor.esquinas }
+    // Las fuentes de imagen no llevan crédito: va en una vacía, que solo cuenta mientras su capa se ve.
+    sources['calor-credito'] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'NASA GIBS, MODIS Terra MOD11A2' }
+  }
+  const deCalor = { visibility: calor ? 'visible' : 'none' } as const
+
   // Con la foto se apagan las capas dibujadas; las colonias quedan semitransparentes.
   const dibujo = { visibility: o.foto ? 'none' : 'visible' } as const
   const base = (id: string, capa: string, color: string, extra: object = {}): LayerSpecification =>
@@ -114,15 +124,22 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
       id: 'colonias', type: 'fill', source: 'colonias',
       paint: {
         'fill-color': porClase(modo, 'rgba(0,0,0,0)'),
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, lejos, 14.5, cerca],
+        'fill-opacity': calor ? 0 : ['interpolate', ['linear'], ['zoom'], 12.5, lejos, 14.5, cerca],
       },
     },
+    ...(o.calor
+      ? ([
+          // Sin suavizar: cada cuadro es una medida de 1 km.
+          { id: 'calor', type: 'raster', source: 'calor', layout: deCalor, paint: { 'raster-opacity': o.foto ? 0.62 : 0.7, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } },
+          { id: 'calor-credito', type: 'line', source: 'calor-credito', layout: deCalor },
+        ] as LayerSpecification[])
+      : []),
     {
       id: 'colonias-orilla', type: 'line', source: 'colonias',
       paint: {
         'line-color': o.foto ? '#ffffff' : p.limite,
         'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 16, 1.4],
-        'line-opacity': ['case', ['>', n, 0], 0.9, o.foto ? 0.25 : 0.2],
+        'line-opacity': calor ? 0.4 : ['case', ['>', n, 0], 0.9, o.foto ? 0.25 : 0.2],
       },
     },
     calle('calles', 'minor_road', p.calle, 0.4, 9, 12),
@@ -140,16 +157,18 @@ export function estilo(modo: Modo, o: Opciones): StyleSpecification {
     },
   ]
 
+  // Con el calor los edificios quedan neutros y dejan ver la celda de abajo.
+  const colorEdificio = calor ? p.edificio : porClase(modo, p.edificio)
   if (o.edificios) {
     const capa = { source: 'edificios', 'source-layer': 'edificios', minzoom: 11 }
     layers.push(
-      { id: 'edificios-plano', type: 'fill', ...capa, minzoom: 12.5, layout: { visibility: 'none' }, paint: { 'fill-color': porClase(modo, p.edificio), 'fill-opacity': o.foto ? 0.6 : 1, 'fill-outline-color': p.sombra } },
+      { id: 'edificios-plano', type: 'fill', ...capa, minzoom: 12.5, layout: { visibility: 'none' }, paint: { 'fill-color': colorEdificio, 'fill-opacity': calor ? 0.4 : o.foto ? 0.6 : 1, 'fill-outline-color': p.sombra } },
       {
         id: 'edificios', type: 'fill-extrusion', ...capa,
         paint: {
-          'fill-extrusion-color': porClase(modo, p.edificio),
+          'fill-extrusion-color': colorEdificio,
           'fill-extrusion-height': altura(1),
-          'fill-extrusion-opacity': o.foto ? 0.6 : 0.94,
+          'fill-extrusion-opacity': calor ? 0.45 : o.foto ? 0.6 : 0.94,
           'fill-extrusion-vertical-gradient': true,
         },
       },
