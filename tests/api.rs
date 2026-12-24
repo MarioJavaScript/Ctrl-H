@@ -102,7 +102,7 @@ async fn meta() {
     assert_eq!(m["categorias"].as_array().unwrap().len(), 9);
     assert_eq!(m["tipos_tormenta"].as_array().unwrap().len(), 4);
     assert_eq!(m["sensibles"], serde_json::json!(["medica", "violencia"]));
-    assert_eq!(m["fuentes"].as_array().unwrap().len(), 10);
+    assert_eq!(m["fuentes"].as_array().unwrap().len(), 11);
 }
 
 #[tokio::test]

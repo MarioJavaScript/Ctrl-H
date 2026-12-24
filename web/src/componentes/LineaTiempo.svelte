@@ -6,6 +6,8 @@
   import FranjaLluvia from './FranjaLluvia.svelte'
   import Icono from './Icono.svelte'
 
+  let { enCalor = false }: { enCalor?: boolean } = $props()
+
   const horas = $derived(actual.tormenta?.horas ?? Array<number>(24).fill(0))
   const mayor = $derived(Math.max(1, ...horas))
   const cuenta = $derived(contar(horas, app.hora, app.acumulado))
@@ -37,10 +39,14 @@
       </span>
     </p>
     <p class="avisos-lluvia">{#each AVISOS as a (a)}<span>{a}</span>{/each}</p>
-    <div class="segmentado" role="group" aria-label="Qué llamadas mostrar en el mapa">
-      <button type="button" aria-pressed={app.acumulado} onclick={() => (app.acumulado = true)}>Acumulado</button>
-      <button type="button" aria-pressed={!app.acumulado} onclick={() => (app.acumulado = false)}>Solo esta hora</button>
-    </div>
+    {#if enCalor}
+      <p class="solo-calor" role="status">El mapa muestra calor, no llamadas</p>
+    {:else}
+      <div class="segmentado" role="group" aria-label="Qué llamadas mostrar en el mapa">
+        <button type="button" aria-pressed={app.acumulado} onclick={() => (app.acumulado = true)}>Acumulado</button>
+        <button type="button" aria-pressed={!app.acumulado} onclick={() => (app.acumulado = false)}>Solo esta hora</button>
+      </div>
+    {/if}
   </div>
 
   <div class="clave-celular"><ClaveLluvia /></div>

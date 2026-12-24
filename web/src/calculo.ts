@@ -31,6 +31,14 @@ export function fechaLarga(fecha: string) {
   return `${d} de ${MESES[m - 1]} de ${a}`
 }
 
+/** Del primer al último día, sin repetir el mes ni el año cuando son el mismo. */
+export function periodo(inicio: string, fin: string) {
+  const a = fechaLarga(inicio)
+  const b = fechaLarga(fin)
+  if (inicio.slice(0, 7) === fin.slice(0, 7)) return `${Number(inicio.slice(8))} al ${b}`
+  return `${inicio.slice(0, 4) === fin.slice(0, 4) ? a.slice(0, a.lastIndexOf(' de ')) : a} al ${b}`
+}
+
 export const horaCorta = (h: number) => `${h}:00`
 export const rangoHora = (h: number) => `${h}:00 a ${h}:59`
 

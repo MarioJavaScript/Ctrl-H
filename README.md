@@ -26,6 +26,7 @@ Necesitas Rust, Node y [uv](https://docs.astral.sh/uv/). Todo se corre desde la 
    uv run scripts/relieve.py
    uv run scripts/arroyos.py
    uv run scripts/edificios.py
+   uv run scripts/calor.py
    ```
 
 3. **Llamadas y lluvia:** `cargo run --release --bin etl`

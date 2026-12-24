@@ -33,6 +33,16 @@ export interface LluviaDia {
   horas_despues: number | null
 }
 
+/** Temperatura de la superficie de noche: la imagen y cómo leerla (/datos/calor.json). */
+export interface Calor {
+  inicio: string
+  fin: string
+  esquinas: [[number, number], [number, number], [number, number], [number, number]]
+  minimo: number
+  maximo: number
+  colores: string[]
+}
+
 export interface LluviaGeneral {
   episodios: number
   seco_antes: number

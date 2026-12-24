@@ -216,6 +216,10 @@ button:disabled { opacity: .35; cursor: default; }
 .leyenda > ul li i { height: 12px; border-radius: 4px; }
 .leyenda p { font-size: 11.5px; color: var(--tinta2); }
 .leyenda .altura { color: var(--tinta); font-weight: 600; margin-top: -6px; }
+.rampa { height: 12px; border-radius: 4px; }
+.leyenda .extremos { display: flex; justify-content: space-between; margin-top: -4px; color: var(--tinta); font-weight: 600; font-variant-numeric: tabular-nums; }
+.de-calor { gap: 6px; }
+.solo-calor { flex: 0 1 200px; padding: 6px 12px; border-radius: 16px; background: var(--tenue); font-size: 12px; font-weight: 650; line-height: 1.25; text-align: center; }
 
 /* ---------- Lluvia ---------- */
 .franja { position: absolute; inset: 0 0 auto; height: calc(var(--franja) - 3px); display: flex; flex-direction: column; }
@@ -355,6 +359,15 @@ button:disabled { opacity: .35; cursor: default; }
   .leyenda > ul { flex: 1; }
   .leyenda > ul li { gap: 3px; font-size: 11px; }
   .leyenda > ul li i { height: 8px; }
+  .de-calor { row-gap: 3px; }
+  .leyenda.de-calor::before { content: none; }
+  .leyenda.de-calor h2 { display: none; }
+  .leyenda.de-calor p { display: block; width: 100%; font-size: 10.5px; line-height: 1.25; }
+  .leyenda.de-calor p.extremos { display: flex; font-size: 11px; margin: 0; }
+  .rampa { width: 100%; height: 8px; }
+  .con-colonia.con-calor .abajo { display: flex; }
+  .con-colonia.con-calor .caja-tiempo { display: none; }
+  .solo-calor { flex-basis: 130px; font-size: 11px; padding: 6px 8px; }
 
   .sin-mapa { top: 130px; left: 12px; width: calc(100% - 24px); }
   .controles { left: auto; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); padding: 3px; --radio: 26px; gap: 0; }
@@ -383,6 +396,8 @@ button:disabled { opacity: .35; cursor: default; }
   .grafica input::-webkit-slider-thumb { height: 44px; }
   .marcas { display: none; }
   .caja-leyenda { padding-top: 6px; }
+  /* En un celular bajo la columna no cabe entre el aviso y la hoja: van de dos en dos. */
+  .controles { grid-template-columns: repeat(2, 44px); top: calc(max(10px, env(safe-area-inset-top)) + 88px); }
 }
 
 @keyframes late { to { opacity: .45; } }

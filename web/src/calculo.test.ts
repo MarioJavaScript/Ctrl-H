@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { centro, clase, contar, distinguir, zona, entero, fechaLarga, fechaValida, rangoHora, sinAcentos, textoHoras, textoNormal } from './calculo.ts'
+import { periodo } from './calculo.ts'
 
 const horas = (...pares: [number, number][]) => {
   const h = Array<number>(24).fill(0)
@@ -72,4 +73,10 @@ test('solo los nombres repetidos llevan zona, y número si empatan', () => {
     { id: 4, nombre: 'Modelo', centro: [-110.955, 29.13] },
   ])
   assert.deepEqual([...marcas].sort(), [[1, 'norte 1'], [2, 'norte 2'], [3, 'poniente']])
+})
+
+test('periodo del compuesto de calor', () => {
+  assert.equal(periodo('2025-08-13', '2025-08-20'), '13 al 20 de agosto de 2025')
+  assert.equal(periodo('2025-06-28', '2025-07-05'), '28 de junio al 5 de julio de 2025')
+  assert.equal(periodo('2024-12-30', '2025-01-06'), '30 de diciembre de 2024 al 6 de enero de 2025')
 })
