@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pobreza",
+    "nombre": "Pobreza",
+    "valor": 22.4,
+    "unidad": "% de la población",
+    "anio": 2020,
+    "nivel": "municipio",
+    "lugar": "Municipio de Hermosillo",
+    "nota": "221,540 personas. En pobreza extrema, 3.0%.",
+    "fuente": "CONEVAL, medición de la pobreza a escala municipal 2010-2020",
+    "url": "https://www.coneval.org.mx/Medicion/Documents/Pobreza_municipal/2020/Concentrado_indicadores_de_pobreza_2020.zip"
+  },
+  {
+    "id": "pobreza_estado",
+    "nombre": "Pobreza en el estado",
+    "valor": 14.1,
+    "unidad": "% de la población",
+    "anio": 2024,
+    "nivel": "estado",
+    "lugar": "Sonora",
+    "nota": "En pobreza extrema, 1.5%. Es otro año y otro nivel: no se resta contra el dato del municipio.",
+    "fuente": "INEGI, Pobreza multidimensional 2024",
+    "url": "https://www.inegi.org.mx/contenidos/desarrollosocial/pm/doc/pm_infog_26_2024.pdf"
+  },
+  {
+    "id": "idh",
+    "nombre": "Índice de Desarrollo Humano",
+    "valor": 0.817,
+    "unidad": "de 0 a 1",
+    "anio": 2020,
+    "nivel": "zona metropolitana",
+    "lugar": "Zona metropolitana de Hermosillo",
+    "nota": "Promedio nacional en el mismo informe: 0.752.",
+    "fuente": "PNUD, Informe de Desarrollo Humano Municipal 2010-2020, gráfica 3.7, página 106",
+    "url": "https://mexico.un.org/es/download/126831/219449"
+  },
+  {
+    "id": "pib",
+    "nombre": "PIB per cápita (PPA)",
+    "valor": 35257,
+    "unidad": "dólares PPA corrientes",
+    "anio": 2024,
+    "nivel": "estado",
+    "lugar": "Sonora",
+    "nota": "México: 25,215. PPA ajusta por lo que cuestan las cosas en cada país. Es lo que produce la economía entre sus habitantes, no lo que gana cada persona.",
+    "fuente": "OCDE, cuentas regionales, PIB per cápita",
+    "url": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.EDS,DSD_REG_ECO@DF_GDP,2.4/..ME26+MEX.......?startPeriod=2024&dimensionAtObservation=AllDimensions"
+  }
+]
