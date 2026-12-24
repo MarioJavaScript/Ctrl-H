@@ -119,24 +119,23 @@
     </h1>
     <div class="sitio-buscar" data-panel><Buscador /></div>
     <p class="aviso" data-panel><Icono nombre="aviso" />{base.meta?.aviso ?? 'Son llamadas al 911, no hechos confirmados'}<a href="/metodo.html">Fuentes y método</a></p>
-    <button type="button" class="interruptor vidrio" role="switch" aria-checked={app.modo === 'noche'} aria-label="Modo noche" onclick={cambiarModo} data-panel>
+    <button type="button" class="interruptor vidrio" role="switch" aria-checked={app.modo === 'noche'} aria-label="Modo noche" onclick={cambiarModo} data-panel {@attach lente}>
       <span class="perilla"></span><Icono nombre="sol" /><Icono nombre="luna" />
     </button>
   </header>
 
   {#if mapa}<Controles {mapa} bind:tresD bind:foto bind:arroyos />{/if}
 
-  <div class={['hoja', movil && 'vidrio', app.seleccion !== null && 'con-colonia']} bind:offsetHeight={altoHoja} data-abajo={movil ? '' : undefined} data-panel={movil ? '' : undefined}>
-    {#if movil}<i class="lente"></i>{/if}
+  <div class={['hoja', movil && 'vidrio', app.seleccion !== null && 'con-colonia']} bind:offsetHeight={altoHoja} data-abajo={movil ? '' : undefined} data-panel={movil ? '' : undefined} {@attach movil && lente}>
     <!-- En celular se desplaza por dentro: el vidrio de la hoja se queda quieto. -->
     <div class="rollo">
     {#key movil}
-      <div class={['lateral', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}>
+      <div class={['lateral', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}>
         {#if app.seleccion !== null}<PanelColonia />{:else}<PanelTormenta />{/if}
       </div>
       <div class="abajo" bind:offsetHeight={altoAbajo} data-abajo={movil ? undefined : ''}>
-        <div class={['caja-tiempo', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}><LineaTiempo /></div>
-        <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach lente}><Leyenda {bloques} {arroyos} /></div>
+        <div class={['caja-tiempo', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}><LineaTiempo /></div>
+        <div class={['caja-leyenda', !movil && 'vidrio']} data-panel={movil ? undefined : ''} {@attach !movil && lente}><Leyenda {bloques} {arroyos} /></div>
       </div>
     {/key}
     </div>
