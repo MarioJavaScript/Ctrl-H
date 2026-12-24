@@ -34,9 +34,12 @@
         {/if}
       </p>
     </div>
-    <button type="button" class="ver-mas" aria-expanded={detalles} onclick={() => (detalles = !detalles)}>
-      {detalles ? 'Ocultar detalles' : 'Ver tipos, lluvia y detalles'}
-    </button>
+    <p class="ver-mas">
+      <button type="button" aria-expanded={detalles} onclick={() => (detalles = !detalles)}>
+        {detalles ? 'Ocultar detalles' : 'Ver tipos, lluvia y detalles'}
+      </button>
+      <a href="/metodo.html">Fuentes y método</a>
+    </p>
     <div class={['detalles', detalles && 'abiertos']}>
       <div class="segmentado pestanas" role="group" aria-label="Qué detalles ver">
         <button type="button" aria-pressed={!verLluvia} onclick={() => (verLluvia = false)}>Llamadas</button>
